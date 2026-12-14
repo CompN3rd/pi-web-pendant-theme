@@ -1,5 +1,32 @@
 # PI WEB compatibility
 
+## Pendant 0.6.2 / PI WEB 1.202612.4
+
+Compared published Pendant 0.6.1 with upstream `57a48a4b`. The message metadata
+move into the actions popover needs no migration: Pendant does not select that
+sibling. Tool output formatting changed, not the command-logo title hooks.
+The minimum host version remains 1.202610.9.
+
+The new shortcut badges and panel prefix used accent on selection, giving
+4.37:1 in Dark and 4.49:1 in Light. Inverting base and accent through inherited
+tokens gives at least 5.5:1 across all seven palettes. The shortcut components
+own their shadow styles; their tag names and token usage are experimental.
+The composer now uses muted rather than dim for hints on the editor background
+(previously 2.24–3.57:1), independent of the placeholder markup change.
+
+`npm test` checks the token mappings and contrast. For repeatable screenshots,
+run `npm run test:hints -- review/hints` with the dev dependencies and Playwright
+Chromium installed. The optional argument selects the PNG output directory.
+`PI_WEB_SOURCE` defaults to `../pi-web` and must point to a Git repository
+containing `57a48a4b`. No checkout, build, server, or live session is needed.
+
+The offline fixture reads the upstream shortcut and editor CSS with `git show`,
+loads Pendant's real styles and fonts, and renders sample markup in shadow roots.
+It checks font loading, computed badge, prefix, choice and placeholder colours,
+and panel fit before capturing each palette. All seven passed in Chromium 156.
+The surrounding layout is illustrative; the fixture does not exercise Lit,
+CodeMirror, keyboard handling, or full-app stylesheet registration.
+
 ## Pendant 0.6.1 / PI WEB 1.202611.1
 
 Assessed PI WEB source at `98316bd8` (package version 1.202611.1), including

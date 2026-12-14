@@ -7,9 +7,13 @@ supported styling hooks. Themes are discovered without running JavaScript,
 so the configured default palette can load with the initial page. All saved
 `pendant:*` theme and Auto pair IDs are preserved. Browser API v5 is used only
 for command logos. Use 0.5.0 for earlier CSS-first v5 hosts or 0.4.0 for v4 hosts.
-See [compatibility checks and limits](./docs/compatibility.md) for 1.202611.1
-and earlier verification, and [visual review](./review/README.md) for the browser harness
-and earlier captures.
+See [compatibility checks and limits](./docs/compatibility.md) for the 1.202612.4
+assessment and [visual review](./review/README.md) for the browser harness.
+
+**0.6.2:** Composer hints have higher contrast across all palettes.
+On PI WEB 1.202612.4, press Escape to leave the composer, then W (the default
+leader) to see accent-filled shortcut badges and the active prefix in the
+shortcut panel. PI WEB still controls bindings and hint visibility.
 
 ## Command logos
 
@@ -133,6 +137,7 @@ ln -s "$PWD" ~/.pi-web/plugins/pendant
 ```bash
 npm test    # parser, command-logo layout, and PI WEB browser-v5 package contracts
 npm run verify:parser
+npm run test:hints -- review/hints # offline Chromium screenshots; see docs/compatibility.md
 npm run test:visual -- refinement --profile refinement  # requires a built current PI WEB checkout
 npm run review:render              # regenerate comparisons from both capture sets
 ```

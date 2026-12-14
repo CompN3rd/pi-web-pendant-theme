@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — 2026-12-14
+
+- Improve composer hint contrast in every palette and use accent-filled keys
+  for PI WEB 1.202612.4 shortcut badges and the panel prefix. No minimum host
+  version change.
+
 ## 0.6.1 — 2026-11-08
 
 - Match the loading screen to each palette on PI WEB 1.202611.1 and newer,
