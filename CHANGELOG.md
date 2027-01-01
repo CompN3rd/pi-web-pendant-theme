@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 — 2027-01-01
+
+- Improve readability in all four wallpaper themes with 8px backdrop blur and
+  a dark tint behind messages, code previews and the composer.
+- Shade navigation and file rows while keeping artwork brighter and sharp in
+  empty areas. Classic palettes and syntax colors are unchanged.
+
 ## 0.7.0 — 2027-01-01
 
 - Add four selectable pixel-art themes: Ice Orbit, Neon District, Desert Relay

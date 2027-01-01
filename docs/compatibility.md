@@ -1,5 +1,12 @@
 # PI WEB compatibility
 
+## Pendant 0.7.1 / PI WEB 1.202612.6
+
+The isolated Chromium review checked that messages and the composer apply
+backdrop blur while the chat scroll area stays clear, across all four scenes
+at desktop and mobile widths. See the [comparison](../review/frosted/before-after.png),
+[short conversation](../review/frosted/short-chat.png) and [results](../review/frosted/results.json).
+
 ## Pendant 0.7.0 / PI WEB 1.202612.6
 
 The isolated Chromium 156 review passed 29 checks without browser errors.

@@ -11,7 +11,7 @@ pi-web-app::before {
   pointer-events: none;
   background: var(--pendant-scene) 62% center / cover no-repeat;
   image-rendering: pixelated;
-  opacity: .48;
+  opacity: .65;
 }
 @media (orientation: portrait) {
   pi-web-app::before { background-position: 70% center; }
@@ -31,8 +31,41 @@ pi-web-app::before {
   --pi-dim: #a7b3cd;
   --pi-purple: #c5b6ff;
   --pi-danger: #ff9aab;
-  --pi-chat-conversation-bg: color-mix(in srgb, var(--pendant-ink) 47%, transparent);
-  --pi-chat-user-bg: color-mix(in srgb, var(--pi-accent) 10%, var(--pi-surface));
+  --pendant-reading: color-mix(in srgb, var(--pendant-ink) 63%, transparent);
+  --pendant-frost: blur(8px);
+  --pi-chat-conversation-bg: var(--pendant-reading);
+  --pi-chat-user-bg: color-mix(in srgb, var(--pi-accent) 9%, var(--pendant-reading));
+}
+
+/* Frost the occupied boxes, never the scroll viewport. The dark fill also
+   protects contrast when blur is unavailable or disabled by plain mode. */
+:host(chat-view) .msg {
+  -webkit-backdrop-filter: var(--pendant-frost);
+  backdrop-filter: var(--pendant-frost);
+}
+:host(chat-view) .msg:not(.conversation-message, .user) {
+  background-color: var(--pendant-reading);
+}
+:host(chat-view) .history-boundary,
+:host(prompt-editor) [data-ui-context="composer"],
+:host(app-navigation-panel) header,
+.context-bar, .mobile-tabs-frame, .workspace-header-scroll-frame,
+.files-panel .toolbar, :host(pi-web-files-viewer) .viewer-status,
+pi-web-files-code-viewer, .markdown-preview {
+  background-color: var(--pendant-reading);
+  -webkit-backdrop-filter: var(--pendant-frost);
+  backdrop-filter: var(--pendant-frost);
+}
+/* Long lists need contrast without a compositing layer per file/session. */
+.ui-nav-row:not(:hover, [data-current="true"], [aria-selected="true"], .selected),
+.ui-file-row:not(:hover, .selected, [aria-current="page"], [aria-selected="true"]),
+.ui-nav-section-toggle, .list-status {
+  background-color: color-mix(in srgb, var(--pendant-ink) 82%, transparent);
+}
+:host(project-list) .ui-nav-row[data-current="true"],
+:host(workspace-list) .ui-nav-row[data-current="true"],
+:host(session-list) .ui-nav-row[data-current="true"] {
+  background-color: var(--pi-selection-bg);
 }
 /* Don't let overlapping controls show text from the underlying view. */
 modal-surface, .ui-menu, .ui-dialog, [role="menu"], [role="listbox"] {
@@ -42,5 +75,10 @@ modal-surface, .ui-menu, .ui-dialog, [role="menu"], [role="listbox"] {
 shortcut-hint, shortcut-hints { --pi-accent: var(--pendant-ink); }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   pi-web-app::before { display: none; }
-  :root { --pi-bg: var(--pendant-ink); --pi-surface: #121725; }
+  :root {
+    --pendant-frost: none;
+    --pendant-reading: var(--pendant-ink);
+    --pi-bg: var(--pendant-ink);
+    --pi-surface: #121725;
+  }
 }

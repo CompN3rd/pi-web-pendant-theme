@@ -207,6 +207,12 @@ try {
         await page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); }, image.slice(5,-2));
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         await shot(`${id}-${layout}`);
+        if (!process.env.PI_PENDANT_SOURCE) {
+          const filter = n => getComputedStyle(n).backdropFilter;
+          assert.match(await page.locator('chat-view .msg').last().evaluate(filter), /^blur\(/);
+          assert.match(await page.locator('prompt-editor [data-ui-context="composer"]').first().evaluate(filter), /^blur\(/);
+          assert.equal(await page.locator('chat-view .chat').evaluate(filter), 'none');
+        }
         checks.push(`${id} ${layout}: scene decoded, no document overflow`);
       }
     }
@@ -274,6 +280,16 @@ try {
   await page.goto(url.replace(sessionId,'019ef4c0-0000-7000-8000-000000000002'));
   await page.getByRole('heading',{name:'Design notes',exact:true}).waitFor();
   await shot('second-session');
+  if (profile === 'refinement' && scenes.some(t => t.id === 'neon')) {
+    await page.evaluate(()=>document.querySelector('pi-web-app').openSettings('general'));
+    await page.waitForFunction(()=>document.querySelector('pi-web-app').plugins.getThemes().some(t=>t.id==='pendant:neon'));
+    await page.evaluate(()=>document.querySelector('pi-web-app').closeSettings());
+    await theme('pendant:neon');
+    await shot('neon-short-desktop');
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.mobile-tabs button[title="Chat"]').click();
+    await shot('neon-short-mobile');
+  }
   const moduleUrl = await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name).find(url=>url.includes('/pendant/') && new URL(url).pathname.endsWith('/pi-web-plugin.js')));
   assert(moduleUrl, 'Pendant browser module must have loaded');
   checks.push(...await checkLogoLifecycle(page.context(), moduleUrl));

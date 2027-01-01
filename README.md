@@ -10,8 +10,8 @@ for command logos. Use 0.5.0 for earlier CSS-first v5 hosts or 0.4.0 for v4 host
 See [compatibility checks and limits](./docs/compatibility.md) for the 1.202612.6
 assessment and [visual review](./review/README.md) for the browser harness.
 
-**New in 0.7.0:** Four translucent sci-fi themes with original pixel art.
-[Compare desktop and mobile previews](https://github.com/CompN3rd/pi-web-pendant-theme/blob/v0.7.0/review/scenes/overview.png) or [choose a scene](#themes).
+**New in 0.7.1:** All four sci-fi themes now blur the artwork behind text while keeping empty areas sharp.
+[Compare desktop and mobile previews](https://github.com/CompN3rd/pi-web-pendant-theme/blob/v0.7.1/review/frosted/overview.png) or [choose a scene](#themes).
 
 ## Command logos
 
@@ -65,9 +65,10 @@ remove the wallpaper. Auto still switches between Pendant Dark and Light.
 | **Pendant · Black Eclipse** | Silver eclipse over lunar peaks, monochrome UI and softly colored syntax |
 
 The four original 480×270 pixel landscapes ship locally in `styles/`.
-A single stationary image shows through the navigation, conversation, composer
-and file panes. Menus and dialogs use solid surfaces to prevent overlapping
-text. Browsers that report reduced transparency or forced colors hide the
+Messages, code previews and the composer use a dark tint and backdrop blur.
+The artwork stays sharp in empty space. Long navigation and file lists use
+shaded rows instead of a separate blur layer for every item. Menus and dialogs
+use solid surfaces to prevent overlapping text. Browsers that report reduced transparency or forced colors hide the
 wallpaper.
 
 All themes share structural CSS in `styles/pendant.css`, with separate palette
