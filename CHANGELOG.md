@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.2 — 2027-01-01
+
+- Extend the 8px frost to navigation, Files and all workspace plugin panels
+  across the four wallpaper themes. Keep unused chat space sharp.
+- Protect notifications, queued prompts, extension dialogs, question controls,
+  status text and loading messages from distracting wallpaper details.
+- Give autocomplete, shortcut choices and sticky controls solid backgrounds
+  while preserving the dimmed view behind Settings.
+- Expand browser checks to cover full navigation lists, an open file in each
+  scene, Code Review and transient controls on PI WEB 1.202612.6.
+
 ## 0.7.1 — 2027-01-01
 
 - Improve readability in all four wallpaper themes with 8px backdrop blur and

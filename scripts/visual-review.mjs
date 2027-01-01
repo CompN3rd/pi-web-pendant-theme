@@ -2,7 +2,8 @@
 // PI_WEB_SOURCE must point to a built checkout or installed PI WEB package.
 import { chromium } from '@playwright/test';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile, cp, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, cp, readFile, rm } from 'node:fs/promises';
+import { checkWorkspaceFrost, checkOverlays, checkNotifications, checkFullNavigation, checkTransientSurfaces } from './check-workspace.mjs';
 import { createServer } from 'node:net';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -14,6 +15,13 @@ import { captureOptions, observeBrowserErrors } from './visual-review-checks.mjs
 const host = resolve(process.env.PI_WEB_SOURCE ?? '../worktrees/pendant-v5-preview');
 const { directory, profile } = captureOptions(process.argv.slice(2));
 const pluginSource = resolve(process.env.PI_PENDANT_SOURCE ?? '.');
+const reviewSource = process.env.PI_CODE_REVIEW_SOURCE;
+const manifest = JSON.parse(await readFile(join(pluginSource,'package.json'),'utf8'));
+const scenes = manifest.piWeb.plugins.find(p => p.id === 'pendant')?.themes
+  ?.filter(t => t.stylesheets.some(sheet => sheet.id === 'scene')) ?? [];
+if (reviewSource && (profile !== 'refinement' || !scenes.some(t => t.id === 'orbit'))) {
+  throw new Error('PI_CODE_REVIEW_SOURCE requires the refinement profile and Ice Orbit theme');
+}
 const output = resolve('review', directory);
 const temp = await mkdtemp(join(tmpdir(), 'pendant-review-'));
 const children = [];
@@ -69,6 +77,8 @@ async function seed() {
 }
 try {
   await Promise.all([output, demo, join(demo,'src'), join(demo,'docs'), join(temp,'data','plugins'), join(temp,'agent'), join(temp,'sessions')].map(p=>mkdir(p,{recursive:true})));
+  // Do not attribute a previous opt-in plugin capture to this run.
+  await rm(join(output,'code-review.png'), {force:true});
   await writeFile(join(demo,'src','config.ts'), releaseConfig);
   await writeFile(join(demo,'docs','release.md'), '# Release checklist\n\n- [x] Unit tests\n- [ ] Configure release channel\n- [ ] Review working tree\n\n> Preview only. Do not deploy.\n');
   await writeFile(join(demo,'README.md'), '# Pendant sample project\n\nA deterministic visual-review fixture.\n');
@@ -81,7 +91,15 @@ try {
   await mkdir(pluginDir);
   for(const path of ['package.json','pi-web-plugin.js','styles','fonts','logos']) await cp(join(pluginSource,path), join(pluginDir,path), {recursive:true});
   await json(join(temp,'data','projects.json'), {projects:[{id:projectId,name:'Pendant preview',path:demo,createdAt:'2026-06-01T10:00:00Z'}]});
-  await json(join(temp,'config.json'), {host:'127.0.0.1',hostAccess:{mode:'restricted',hosts:[]},defaultTheme:{themeId:'pendant:dark',auto:true},plugins:{pendant:{enabled:true}}});
+  const plugins = {pendant:{enabled:true}};
+  if (reviewSource) {
+    const dir = join(temp,'data','plugins','code-review');
+    await mkdir(dir);
+    for (const path of ['package.json','dist']) await cp(join(reviewSource,path),join(dir,path),{recursive:true});
+    plugins['code-review'] = {enabled:true};
+    await writeFile(join(demo,'checklist.md'), '# Release review\n\n' + Array.from({length:10},(_,i)=>`## Check ${i+1}\n\n- Confirm the preview build matches the release candidate.\n- Review the test report before publishing.\n`).join('\n'));
+  }
+  await json(join(temp,'config.json'), {host:'127.0.0.1',hostAccess:{mode:'restricted',hosts:[]},defaultTheme:{themeId:'pendant:dark',auto:true},plugins});
   const api = await port(), daemon = await port();
   // Drop all inherited PI WEB routing/ownership variables before constructing
   // this independent instance. Never touch the session that runs this script.
@@ -186,17 +204,15 @@ try {
   await page.evaluate(()=>document.querySelector('pi-web-app').openSettings('general'));
   await page.waitForFunction(()=>document.querySelector('pi-web-app').plugins.getThemes().some(t=>t.id==='pendant:amber'));
   await page.evaluate(()=>document.querySelector('pi-web-app').closeSettings());
-  const manifest = JSON.parse(await readFile(join(pluginSource,'package.json'),'utf8'));
-  const scenes = manifest.piWeb.plugins.find(p => p.id === 'pendant')?.themes
-    ?.filter(t => t.stylesheets.some(sheet => sheet.id === 'scene')) ?? [];
   if (profile === 'refinement' && scenes.length) {
     await page.locator('details.event-group > summary').last().click();
     for (const [layout,width,height] of [['desktop',1440,1000],['mobile',390,844]]) {
       await page.setViewportSize({width,height});
       for (const {id} of scenes) {
         await theme(`pendant:${id}`);
+        if (layout === 'mobile') await page.locator('.mobile-tabs button[title="Files"]').click();
+        await checkWorkspaceFrost(page);
         if (layout === 'mobile') {
-          await page.locator('.mobile-tabs button[title="Files"]').click();
           await shot(`${id}-mobile-files`);
           await page.locator('.mobile-tabs button[title="Chat"]').click();
           await page.getByText('Release review',{exact:true}).waitFor();
@@ -207,11 +223,36 @@ try {
         await page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); }, image.slice(5,-2));
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         await shot(`${id}-${layout}`);
-        if (!process.env.PI_PENDANT_SOURCE) {
-          const filter = n => getComputedStyle(n).backdropFilter;
-          assert.match(await page.locator('chat-view .msg').last().evaluate(filter), /^blur\(/);
-          assert.match(await page.locator('prompt-editor [data-ui-context="composer"]').first().evaluate(filter), /^blur\(/);
-          assert.equal(await page.locator('chat-view .chat').evaluate(filter), 'none');
+        const filter = n => getComputedStyle(n).backdropFilter;
+        assert.match(await page.locator('chat-view .msg').last().evaluate(filter), /^blur\(/);
+        assert.match(await page.locator('prompt-editor [data-ui-context="composer"]').first().evaluate(filter), /^blur\(/);
+        assert.equal(await page.locator('chat-view .chat').evaluate(filter), 'none');
+        if (id === 'orbit') {
+          await checkFullNavigation(page, layout, shot);
+          checks.push(`${layout}: full-height scrollable Sessions list`);
+          await checkTransientSurfaces(page, layout, shot, scrollChat);
+          checks.push(`${layout}: queue, dialog, question controls, sticky headings and status footer protected`);
+          await checkNotifications(page, layout, shot);
+          checks.push(`${layout}: notification tray survives host rerender, frosted and collapsible`);
+        }
+        if (layout === 'desktop' && id === 'orbit') {
+          checks.push('Shared workspace backdrop covers the Files picker');
+          await checkOverlays(page, shot);
+          checks.push('Opaque slash menu; Settings dims the workspace behind a solid surface');
+          if (reviewSource) {
+            await page.getByRole('button',{name:'Review',exact:true}).first().click();
+            await page.setViewportSize({width:1100,height:850});
+            // Wait for the wide file list after the responsive layout settles.
+            // The compact switcher can disappear between isVisible() and click().
+            await page.locator('.review-panel .file-nav button[title="checklist.md"]').click({timeout:8000});
+            await page.locator('.review-panel .code').waitFor();
+            await shot('code-review');
+            await checkWorkspaceFrost(page);
+            checks.push('Shared workspace backdrop covers Code Review');
+            await page.locator('.mobile-tabs button[title="Files"]').click();
+            await page.setViewportSize({width:1440,height:1000});
+            await page.locator('workspace-panel button[title="Files"]:visible').waitFor();
+          }
         }
         checks.push(`${id} ${layout}: scene decoded, no document overflow`);
       }
@@ -244,6 +285,20 @@ try {
   await page.getByRole('button',{name:'src',exact:false}).first().click();
   await page.getByRole('button',{name:'config.ts',exact:false}).first().click();
   await shot('files-code');
+  if (profile === 'refinement' && scenes.length) {
+    await page.setViewportSize({width:1100,height:850});
+    await page.locator('.mobile-tabs button[title="Files"]').click();
+    await page.locator('workspace-panel .viewer-header').getByText('src/config.ts',{exact:true}).waitFor();
+    for (const {id} of scenes) {
+      await theme(`pendant:${id}`);
+      await checkWorkspaceFrost(page);
+      await shot(`${id}-files-expanded`);
+      checks.push(`${id}: open file has a frosted workspace backdrop`);
+    }
+    await page.setViewportSize({width:1440,height:1000});
+    await theme('pendant:dark');
+    assert.equal(await page.locator('workspace-panel').evaluate(n=>getComputedStyle(n,'::before').backdropFilter),'none');
+  }
   const filesTab = page.getByRole('button',{name:'Files',exact:true}).first();
   await filesTab.focus();
   assert(await filesTab.evaluate(n=>parseFloat(getComputedStyle(n).outlineWidth)>=2));

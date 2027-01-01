@@ -1,5 +1,14 @@
 # PI WEB compatibility
 
+## Pendant 0.7.2 / PI WEB 1.202612.6
+
+The isolated Chromium review passed [42 checks](../review/workspace/results.json)
+with Code Review installed. Captures cover [Files in all four themes](../review/workspace/files.png),
+[full navigation lists](../review/workspace/navigation-comparison.png),
+[notifications, autocomplete and Code Review](../review/workspace/preview.png),
+[queued messages](../review/workspace/queue-comparison.png) and Settings.
+The minimum supported host version is unchanged.
+
 ## Pendant 0.7.1 / PI WEB 1.202612.6
 
 The isolated Chromium review checked that messages and the composer apply

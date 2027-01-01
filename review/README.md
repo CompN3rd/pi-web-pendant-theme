@@ -41,6 +41,27 @@ It migrates palettes and structural CSS to v5 theme stylesheet contributions,
 removes browser prototype patches, and gives command-logo observers/timers a
 start/dispose lifecycle. CSS selectors remain experimental host internals.
 
+## Workspace and completion checks
+
+The refinement profile checks that the [completion popup](./workspace/slash-menu.png)
+is opaque and [Settings](./workspace/orbit-settings.png) dims the workspace
+behind a solid surface. Setting `PI_PENDANT_SOURCE` selects the source tree;
+it does not disable refinement checks. Use `--profile migration` for the baseline.
+Optionally set `PI_CODE_REVIEW_SOURCE=../pi-web-code-review` to a trusted,
+built checkout. The isolated host loads that plugin's browser and server
+modules and opens a sample Markdown file in [Code Review](./workspace/code-review.png).
+This optional check requires the refinement profile and Ice Orbit. Each run
+removes any previous `code-review.png` from the output directory.
+All four wallpaper themes are checked for a visible, full-size, blurred
+workspace layer with Files open. Ice Orbit also checks the navigation backdrop
+with 23 sample sessions, including a [desktop sidebar](./workspace/navigation-full-desktop.png)
+and [mobile Machines and Sessions view](./workspace/navigation-full-mobile.png).
+The driver also exercises queued prompts, extension dialogs, the question
+controls, status bar, sticky tool and bulk-selection headings, keyboard
+shortcut choices and the notification tray. The queue and dialog previews
+use synthetic inputs in the isolated browser, not real prompts or requests.
+No extra plugin is needed to use the theme.
+
 ## Reproduce
 
 1. Use a built PI WEB checkout or installed package with CSS-first themes /
@@ -60,8 +81,8 @@ start/dispose lifecycle. CSS selectors remain experimental host internals.
 7. `npm run review:render` verifies the 19 image pairs and rebuilds comparison
    PNGs from the source captures. `review/index.html` also works via `file://`.
 
-The test driver uses private host methods only for deterministic theme/settings
-selection. The shipped theme does not call those methods. Host refactors may
+The test driver uses private host methods for theme/settings selection and
+for temporary transcript and notification fixtures. The shipped theme does not call them. Host refactors may
 require updates to this driver and the private command-logo DOM adapter.
 
 ## Current release

@@ -33,6 +33,7 @@ pi-web-app::before {
   --pi-danger: #ff9aab;
   --pendant-reading: color-mix(in srgb, var(--pendant-ink) 63%, transparent);
   --pendant-frost: blur(8px);
+  --pendant-solid: color-mix(in srgb, var(--pi-accent) 6%, var(--pendant-ink));
   --pi-chat-conversation-bg: var(--pendant-reading);
   --pi-chat-user-bg: color-mix(in srgb, var(--pi-accent) 9%, var(--pendant-reading));
 }
@@ -46,32 +47,71 @@ pi-web-app::before {
 :host(chat-view) .msg:not(.conversation-message, .user) {
   background-color: var(--pendant-reading);
 }
-:host(chat-view) .history-boundary,
+/* These sit beside messages or replace the editor, not inside either one. */
+:host(pi-web-app) main > :is(.empty, .deprecation-notice),
+:host(pi-web-app) status-bar,
+:host(notification-area) .notification-tray,
+:host(chat-view) :is(.history-boundary, .queued-messages, .queued-dialogs, extension-dialog-card),
+:host(chat-view) .chat > small[role="status"],
+:host(conversation-layout) :is(.question-mode, .question-actions:not([hidden])),
 :host(prompt-editor) [data-ui-context="composer"],
-:host(app-navigation-panel) header,
-.context-bar, .mobile-tabs-frame, .workspace-header-scroll-frame,
-.files-panel .toolbar, :host(pi-web-files-viewer) .viewer-status,
-pi-web-files-code-viewer, .markdown-preview {
+.context-bar, .mobile-tabs-frame {
   background-color: var(--pendant-reading);
   -webkit-backdrop-filter: var(--pendant-frost);
   backdrop-filter: var(--pendant-frost);
 }
-/* Long lists need contrast without a compositing layer per file/session. */
-.ui-nav-row:not(:hover, [data-current="true"], [aria-selected="true"], .selected),
-.ui-file-row:not(:hover, .selected, [aria-current="page"], [aria-selected="true"]),
-.ui-nav-section-toggle, .list-status {
-  background-color: color-mix(in srgb, var(--pendant-ink) 82%, transparent);
+:host(pi-web-app) main > .empty { padding: 8px 12px; }
+/* Sticky and floating controls must hide scrolling text, not just blur the
+   wallpaper. Keep the host's disclosure hover and shortcut key inversion. */
+:host(session-list) .selection-toolbar,
+.list-drag-preview,
+:host(chat-view) .event-group > summary:not(:hover),
+.ui-transcript-card-header:not(.ui-transcript-disclosure:hover) {
+  background-color: var(--pendant-solid);
+}
+/* The tray owns the blur. Tint its header once, instead of stacking the
+   host's nearly opaque overlay twice. Leave warning/error tones intact. */
+:host(notification-area) .notification-header {
+  background-color: color-mix(in srgb, var(--pi-accent) 9%, transparent);
+  border-bottom-color: var(--pi-border);
+}
+:host(notification-area) .notification-heading { font-size: 14px; }
+:host(notification-area) .notification-metadata { font-size: 12px; }
+:host(notification-area) .notification-message { font-size: 15px; line-height: 1.4; }
+:host(notification-area) .notification-count.info,
+:host(notification-area) .notification-row.info .notification-severity {
+  color: var(--pi-accent);
 }
 :host(project-list) .ui-nav-row[data-current="true"],
 :host(workspace-list) .ui-nav-row[data-current="true"],
 :host(session-list) .ui-nav-row[data-current="true"] {
   background-color: var(--pi-selection-bg);
 }
-/* Don't let overlapping controls show text from the underlying view. */
-modal-surface, .ui-menu, .ui-dialog, [role="menu"], [role="listbox"] {
-  --pi-bg: var(--pendant-ink);
-  --pi-surface: color-mix(in srgb, var(--pi-accent) 6%, var(--pendant-ink));
+/* One stationary layer per pane, not per scrolling row. Covers Machines,
+   Projects, Workspaces, Sessions and all workspace tools, including plugins.
+   Keep the filter off the hosts so popup positioning stays unchanged. */
+:host(app-navigation-panel), :host(workspace-panel) {
+  position: relative;
+  isolation: isolate;
 }
+:host(app-navigation-panel)::before, :host(workspace-panel)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--pendant-reading);
+  -webkit-backdrop-filter: var(--pendant-frost);
+  backdrop-filter: var(--pendant-frost);
+}
+/* Top-layer popups (including slash and file completion) must be opaque. */
+modal-surface, dialog, shortcut-hints, .ui-menu, .ui-dialog, .ui-popup-panel, [role="menu"], [role="listbox"] {
+  --pi-bg: var(--pendant-ink);
+  --pi-surface: var(--pendant-solid);
+}
+dialog, .ui-popup-panel { background-color: var(--pi-surface); }
+/* PI WEB's fullscreen dialog wraps a dimmer and a separate solid surface. */
+:host(modal-surface) dialog { background-color: transparent; }
 shortcut-hint, shortcut-hints { --pi-accent: var(--pendant-ink); }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   pi-web-app::before { display: none; }
