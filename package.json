@@ -1,7 +1,7 @@
 {
   "name": "@compn3rd/pi-web-pendant-theme",
-  "version": "0.6.2",
-  "description": "Pendant-inspired theme for PI WEB: Source Sans 3 body font, Press Start 2P pixel accents, sharp corners, flat surfaces, subtle pixel grid. Includes 6 dark variants (Amber CRT, Green Phosphor, Cyan/Teal, Nearly Monochrome, Muted Everything, plus the original) and a light variant.",
+  "version": "0.7.0",
+  "description": "Pendant-inspired theme for PI WEB: Source Sans 3 body font, Press Start 2P pixel accents, sharp corners, flat surfaces, subtle pixel grid. Includes seven classic palettes and four translucent sci-fi pixel landscapes.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -207,6 +207,142 @@
                 "id": "structure",
                 "path": "styles/pendant.css",
                 "order": 1010
+              }
+            ]
+          },
+          {
+            "id": "orbit",
+            "name": "Pendant · Ice Orbit",
+            "description": "A ringed planet above an alpine lake, with cyan glass panels.",
+            "order": 51,
+            "colorScheme": "dark",
+            "loadingScreen": {
+              "background": "#080b0d",
+              "foreground": "#eef8ff",
+              "logo": "#66edff"
+            },
+            "stylesheets": [
+              {
+                "id": "palette",
+                "path": "styles/cyan.css",
+                "order": 1000
+              },
+              {
+                "id": "structure",
+                "path": "styles/pendant.css",
+                "order": 1010
+              },
+              {
+                "id": "glass",
+                "path": "styles/glass.css",
+                "order": 1020
+              },
+              {
+                "id": "scene",
+                "path": "styles/orbit.css",
+                "order": 1030
+              }
+            ]
+          },
+          {
+            "id": "neon",
+            "name": "Pendant · Neon District",
+            "description": "A violet city skyline under a striped synthwave sun.",
+            "order": 52,
+            "colorScheme": "dark",
+            "loadingScreen": {
+              "background": "#080b0d",
+              "foreground": "#eef8ff",
+              "logo": "#ff99dc"
+            },
+            "stylesheets": [
+              {
+                "id": "palette",
+                "path": "styles/cyan.css",
+                "order": 1000
+              },
+              {
+                "id": "structure",
+                "path": "styles/pendant.css",
+                "order": 1010
+              },
+              {
+                "id": "glass",
+                "path": "styles/glass.css",
+                "order": 1020
+              },
+              {
+                "id": "scene",
+                "path": "styles/neon.css",
+                "order": 1030
+              }
+            ]
+          },
+          {
+            "id": "relay",
+            "name": "Pendant · Desert Relay",
+            "description": "Deep-space antennas among red mesas, with amber highlights.",
+            "order": 53,
+            "colorScheme": "dark",
+            "loadingScreen": {
+              "background": "#080b0d",
+              "foreground": "#eef8ff",
+              "logo": "#ffbd80"
+            },
+            "stylesheets": [
+              {
+                "id": "palette",
+                "path": "styles/cyan.css",
+                "order": 1000
+              },
+              {
+                "id": "structure",
+                "path": "styles/pendant.css",
+                "order": 1010
+              },
+              {
+                "id": "glass",
+                "path": "styles/glass.css",
+                "order": 1020
+              },
+              {
+                "id": "scene",
+                "path": "styles/relay.css",
+                "order": 1030
+              }
+            ]
+          },
+          {
+            "id": "eclipse",
+            "name": "Pendant · Black Eclipse",
+            "description": "A silver corona above jagged lunar peaks, with monochrome glass panels.",
+            "order": 54,
+            "colorScheme": "dark",
+            "loadingScreen": {
+              "background": "#080808",
+              "foreground": "#f5f5f5",
+              "logo": "#eeeeee"
+            },
+            "stylesheets": [
+              {
+                "id": "palette",
+                "path": "styles/mono.css",
+                "order": 1000
+              },
+              {
+                "id": "structure",
+                "path": "styles/pendant.css",
+                "order": 1010
+              },
+              {
+                "id": "glass",
+                "path": "styles/glass.css",
+                "order": 1020
+              },
+              {
+                "id": "scene",
+                "path": "styles/eclipse.css",
+                "order": 1030
               }
             ]
           }

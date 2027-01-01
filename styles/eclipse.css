@@ -1,0 +1,27 @@
+/* Keep the mono palette neutral through the shared glass layer. */
+:root {
+  --pendant-scene: url("./eclipse.png");
+  --pendant-ink: #080808;
+  --pi-accent: #eeeeee;
+  --pi-border-muted: #ffffff25;
+  --pi-text: #f5f5f5;
+  --pi-text-secondary: #dedede;
+  --pi-muted: #cccccc;
+  --pi-dim: #b0b0b0;
+  --pi-purple: #dadada;
+  --pi-danger: #eeeeee;
+  --pi-success: #cecece;
+  --pi-warning: #dddddd;
+
+  /* Colour code tokens without tinting controls or status indicators. */
+  --pi-syntax-comment: #aebaca;
+  --pi-syntax-keyword: #cbb5f5;
+  --pi-syntax-string: #a8dcb9;
+  --pi-syntax-number: #efc38e;
+  --pi-syntax-title: #9dcff2;
+  --pi-syntax-deletion: #f0a3ab;
+}
+pi-web-app { background-color: var(--pendant-ink); }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root { --pi-surface: #121212; }
+}

@@ -1,0 +1,46 @@
+/* One stationary pixel layer, not a separate crop per shadow root. */
+pi-web-app {
+  background: #080b0d;
+  isolation: isolate;
+}
+pi-web-app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--pendant-scene) 62% center / cover no-repeat;
+  image-rendering: pixelated;
+  opacity: .48;
+}
+@media (orientation: portrait) {
+  pi-web-app::before { background-position: 70% center; }
+}
+:root {
+  --pi-bg: color-mix(in srgb, var(--pendant-ink) 24%, transparent);
+  --pi-surface: color-mix(in srgb, var(--pendant-ink) 41%, transparent);
+  --pi-surface-hover: color-mix(in srgb, var(--pi-accent) 15%, var(--pendant-ink));
+  --pi-selection-bg: color-mix(in srgb, var(--pi-accent) 25%, var(--pendant-ink));
+  --pi-accent-border: color-mix(in srgb, var(--pi-accent) 65%, transparent);
+  --pi-border: color-mix(in srgb, var(--pi-accent) 29%, transparent);
+  --pi-border-muted: #c4deff25;
+  --pi-text: #eef8ff;
+  --pi-text-bright: #ffffff;
+  --pi-text-secondary: #d3ddf2;
+  --pi-muted: #c1cde3;
+  --pi-dim: #a7b3cd;
+  --pi-purple: #c5b6ff;
+  --pi-danger: #ff9aab;
+  --pi-chat-conversation-bg: color-mix(in srgb, var(--pendant-ink) 47%, transparent);
+  --pi-chat-user-bg: color-mix(in srgb, var(--pi-accent) 10%, var(--pi-surface));
+}
+/* Don't let overlapping controls show text from the underlying view. */
+modal-surface, .ui-menu, .ui-dialog, [role="menu"], [role="listbox"] {
+  --pi-bg: var(--pendant-ink);
+  --pi-surface: color-mix(in srgb, var(--pi-accent) 6%, var(--pendant-ink));
+}
+shortcut-hint, shortcut-hints { --pi-accent: var(--pendant-ink); }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  pi-web-app::before { display: none; }
+  :root { --pi-bg: var(--pendant-ink); --pi-surface: #121725; }
+}

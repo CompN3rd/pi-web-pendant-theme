@@ -56,16 +56,23 @@ assert.doesNotMatch(source, /Element\.prototype|ShadowRoot\.prototype|new CSSSty
 assert.doesNotMatch(source, /tokens:/, 'v5 themes must not declare v4 token objects');
 assert.match(source, /dispose: disposeLogos/, 'logo lifecycle must have cleanup');
 assert.match(source, /id: "stylesheet-integration"/, 'older v5 hosts must fail explicitly');
-const themeIds = ['dark','amber','green','cyan','mono','muted','light'];
+const scenes = ['orbit','neon','relay','eclipse'];
+const themeIds = ['dark','amber','green','cyan','mono','muted','light', ...scenes];
 assert.deepEqual(plugin.themes.map(theme => theme.id), themeIds, 'preserve saved theme IDs');
 assert.deepEqual(plugin.themePairs, [{ id: 'auto', name: 'Pendant', description: 'Follow the system light/dark preference with Pendant themes.', order: 20, light: 'light', dark: 'dark' }]);
 assert.deepEqual(browserPlugin.activate().contributions, {}, 'do not register deprecated runtime themes twice');
 for (const id of themeIds) {
   const theme = plugin.themes.find(theme => theme.id === id);
   assert.equal(theme.colorScheme, id === 'light' ? 'light' : 'dark');
+  const scene = scenes.includes(id);
+  const base = id === 'eclipse' ? 'mono' : scene ? 'cyan' : id;
   assert.deepEqual(theme.stylesheets, [
-    { id: 'palette', path: `styles/${id}.css`, order: 1000 },
+    { id: 'palette', path: `styles/${base}.css`, order: 1000 },
     { id: 'structure', path: 'styles/pendant.css', order: 1010 },
+    ...(scene ? [
+      { id: 'glass', path: 'styles/glass.css', order: 1020 },
+      { id: 'scene', path: `styles/${id}.css`, order: 1030 },
+    ] : []),
   ]);
   for (const sheet of theme.stylesheets) {
     assert.equal(posix.normalize(sheet.path), sheet.path);
@@ -73,7 +80,11 @@ for (const id of themeIds) {
   }
   const palette = readFileSync(new URL(`./styles/${id}.css`, import.meta.url), 'utf8');
   assert.match(palette, /:root\s*\{/);
-  assert.match(palette, /--pi-bg:/);
+  if (scene) {
+    assert(palette.includes(`url("./${id}.png")`));
+    assert(existsSync(new URL(`./styles/${id}.png`, import.meta.url)));
+    assert(palette.includes(`--pi-accent: ${theme.loadingScreen.logo};`));
+  } else assert.match(palette, /--pi-bg:/);
 }
 assert.match(
   source,

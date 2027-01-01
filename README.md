@@ -2,18 +2,16 @@
 
 A [Pendant](https://pendant.run/)-inspired theme pack for [PI WEB](https://pi-web.dev/) with retro 8-bit aesthetics: sharp corners, flat surfaces, a subtle pixel grid, Source Sans 3 body font, and Press Start 2P pixel accents on section headers.
 
-Version 0.6.x requires **PI WEB >=1.202610.9** for declarative themes and
+Version 0.7.x requires **PI WEB >=1.202610.9** for declarative themes and
 supported styling hooks. Themes are discovered without running JavaScript,
 so the configured default palette can load with the initial page. All saved
 `pendant:*` theme and Auto pair IDs are preserved. Browser API v5 is used only
 for command logos. Use 0.5.0 for earlier CSS-first v5 hosts or 0.4.0 for v4 hosts.
-See [compatibility checks and limits](./docs/compatibility.md) for the 1.202612.4
+See [compatibility checks and limits](./docs/compatibility.md) for the 1.202612.6
 assessment and [visual review](./review/README.md) for the browser harness.
 
-**0.6.2:** Composer hints have higher contrast across all palettes.
-On PI WEB 1.202612.4, press Escape to leave the composer, then W (the default
-leader) to see accent-filled shortcut badges and the active prefix in the
-shortcut panel. PI WEB still controls bindings and hint visibility.
+**New in 0.7.0:** Four translucent sci-fi themes with original pixel art.
+[Compare desktop and mobile previews](https://github.com/CompN3rd/pi-web-pendant-theme/blob/v0.7.0/review/scenes/overview.png) or [choose a scene](#themes).
 
 ## Command logos
 
@@ -34,8 +32,7 @@ slug — the same idea as the Pendant VS Code extension.
 - `cd <dir> && <cmd>` / `cd <dir>; <cmd>` prefixes are stripped, so
   `cd ~/repo && git push` shows the Git logo.
 - **Pendant Dark** and **Pendant Light** use each brand's official hex;
-  all experiment themes (Amber CRT, Green Phosphor, Cyan/Teal, Nearly
-  Monochrome, Muted Everything) desaturate logos to `--pi-text-secondary`
+  all other themes desaturate logos to `--pi-text-secondary`
   so they stay on-palette.
 - Fully gated behind the Pendant theme toggle: switching to a stock theme
   strips every logo and restores the original `bash` title.
@@ -48,7 +45,10 @@ tools the agent is running.
 
 ## Themes
 
-This package contributes 7 themes to PI WEB's theme picker:
+To change the background, open **Settings → Appearance → Theme**, choose a
+scene under **This browser**, then **Save for this browser**. Each scene is a
+separate dark theme with a matching accent. Select any classic palette to
+remove the wallpaper. Auto still switches between Pendant Dark and Light.
 
 | Theme | Description |
 |---|---|
@@ -59,6 +59,16 @@ This package contributes 7 themes to PI WEB's theme picker:
 | **Cyan/Teal** | Near-black bg, cool cyan accents — modern-retro hybrid |
 | **Nearly Monochrome** | Pure grayscale — every accent is a different shade of gray |
 | **Muted Everything** | Desaturated hints at ~5–10% saturation |
+| **Pendant · Ice Orbit** | Cyan, ringed planet and alpine lake |
+| **Pendant · Neon District** | Pink, city lights and a striped sunset |
+| **Pendant · Desert Relay** | Amber, radio telescopes and red mesas |
+| **Pendant · Black Eclipse** | Silver eclipse over lunar peaks, monochrome UI and softly colored syntax |
+
+The four original 480×270 pixel landscapes ship locally in `styles/`.
+A single stationary image shows through the navigation, conversation, composer
+and file panes. Menus and dialogs use solid surfaces to prevent overlapping
+text. Browsers that report reduced transparency or forced colors hide the
+wallpaper.
 
 All themes share structural CSS in `styles/pendant.css`, with separate palette
 files in `styles/`. The refinement uses semantic font/chat/syntax properties,

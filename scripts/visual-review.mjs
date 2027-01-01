@@ -186,6 +186,36 @@ try {
   await page.evaluate(()=>document.querySelector('pi-web-app').openSettings('general'));
   await page.waitForFunction(()=>document.querySelector('pi-web-app').plugins.getThemes().some(t=>t.id==='pendant:amber'));
   await page.evaluate(()=>document.querySelector('pi-web-app').closeSettings());
+  const manifest = JSON.parse(await readFile(join(pluginSource,'package.json'),'utf8'));
+  const scenes = manifest.piWeb.plugins.find(p => p.id === 'pendant')?.themes
+    ?.filter(t => t.stylesheets.some(sheet => sheet.id === 'scene')) ?? [];
+  if (profile === 'refinement' && scenes.length) {
+    await page.locator('details.event-group > summary').last().click();
+    for (const [layout,width,height] of [['desktop',1440,1000],['mobile',390,844]]) {
+      await page.setViewportSize({width,height});
+      for (const {id} of scenes) {
+        await theme(`pendant:${id}`);
+        if (layout === 'mobile') {
+          await page.locator('.mobile-tabs button[title="Files"]').click();
+          await shot(`${id}-mobile-files`);
+          await page.locator('.mobile-tabs button[title="Chat"]').click();
+          await page.getByText('Release review',{exact:true}).waitFor();
+        }
+        await scrollChat(true);
+        const image = await page.locator('pi-web-app').evaluate(n => getComputedStyle(n,'::before').backgroundImage);
+        assert(image.includes(`/${id}.png`), image);
+        await page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); }, image.slice(5,-2));
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await shot(`${id}-${layout}`);
+        checks.push(`${id} ${layout}: scene decoded, no document overflow`);
+      }
+    }
+    await page.setViewportSize({width:1440,height:1000});
+    await theme('pendant:dark');
+    assert.equal(await page.locator('pi-web-app').evaluate(n => getComputedStyle(n,'::before').backgroundImage),'none');
+    await page.locator('details.event-group > summary').last().click();
+    await scrollChat(false);
+  }
   for(const id of ['light','amber','green','cyan','mono','muted','dark']) {
     await theme(`pendant:${id}`);
     assert.equal(await page.locator('.pendant-cmd-logo').count(),3);

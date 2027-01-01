@@ -1,5 +1,13 @@
 # PI WEB compatibility
 
+## Pendant 0.7.0 / PI WEB 1.202612.6
+
+The isolated Chromium 156 review passed 29 checks without browser errors.
+All four scenes decoded at 1440×1000 and 390×844 without document overflow.
+Returning to Pendant Dark removed the wallpaper. See the [comparison](../review/scenes/overview.png)
+and [results](../review/scenes/results.json). The minimum host version remains
+1.202610.9.
+
 ## Pendant 0.6.2 / PI WEB 1.202612.4
 
 Compared published Pendant 0.6.1 with upstream `57a48a4b`. The message metadata

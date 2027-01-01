@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — 2027-01-01
+
+- Add four selectable pixel-art themes: Ice Orbit, Neon District, Desert Relay
+  and Black Eclipse. All artwork is original and bundled locally.
+- Show the landscape through translucent panels while keeping menus and dialogs
+  solid. Hide the image in forced colors and reduced transparency modes.
+- Keep Black Eclipse monochrome outside code, with softly colored syntax tokens.
+- Preserve the seven classic palettes and Auto. Verify desktop and mobile layouts
+  on PI WEB 1.202612.6.
+
 ## 0.6.2 — 2026-12-14
 
 - Improve composer hint contrast in every palette and use accent-filled keys
